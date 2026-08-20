@@ -1,0 +1,7 @@
+interface:
+  display_name: "Windows Disk Cleanup Auditor"
+  short_description: "Audit Windows storage and clean only approved cache IDs"
+  default_prompt: "Use $windows-disk-cleanup-auditor to audit my C drive, classify deletion risk, and clean only the item IDs I explicitly approve."
+
+policy:
+  allow_implicit_invocation: true
