@@ -4,6 +4,10 @@
 
 它会先只读扫描磁盘，再按照删除风险把项目分为 A、B、C 三类。只有用户明确勾选或批准的项目才会进入清理流程。
 
+## 界面预览
+
+![Windows Disk Cleanup Auditor 图形界面](assets/ui-preview.png)
+
 ## 功能特点
 
 - 只读分析 Windows 磁盘占用、主要目录和大文件。
@@ -33,6 +37,7 @@
 ```text
 $skill-installer 请从这个 GitHub 仓库的根目录安装 Skill，并将它命名为 windows-disk-cleanup-auditor：https://github.com/paidaxing666-lab/windows-disk-cleanup-auditor
 ```
+
 本仓库的根目录就是 Skill 目录，因此安装提示中需要明确“仓库根目录”和安装名称。
 
 安装后可以这样调用：
@@ -89,6 +94,8 @@ windows-disk-cleanup-auditor/
 ├─ SKILL.md
 ├─ README.md
 ├─ run-cleanup-ui.cmd
+├─ assets/
+│  └─ ui-preview.png
 ├─ agents/
 │  └─ openai.yaml
 ├─ references/
@@ -125,4 +132,3 @@ windows-disk-cleanup-auditor/
 - 删除后的具体后果；
 - 应归入 A、B、C 中的哪一级；
 - 如何验证路径不会包含用户项目、账号数据或应用数据库。
-
