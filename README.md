@@ -31,8 +31,9 @@
 在 Codex 中输入：
 
 ```text
-$skill-installer install the skill from https://github.com/YOUR_GITHUB_USERNAME/windows-disk-cleanup-auditor
+$skill-installer 请从这个 GitHub 仓库的根目录安装 Skill，并将它命名为 windows-disk-cleanup-auditor：https://github.com/paidaxing666-lab/windows-disk-cleanup-auditor
 ```
+本仓库的根目录就是 Skill 目录，因此安装提示中需要明确“仓库根目录”和安装名称。
 
 安装后可以这样调用：
 
