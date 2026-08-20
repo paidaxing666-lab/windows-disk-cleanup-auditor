@@ -27,6 +27,50 @@ function Format-Size {
     return "$Bytes B"
 }
 
+function Get-UiFunction {
+    param([string]$Code, [string]$Fallback)
+    $labels = @{
+        B01 = '网易云音乐播放与离线缓存'
+        B02 = 'NVIDIA App 驱动与更新安装包'
+        B03 = 'Ubisoft 游戏补丁下载缓存'
+        B04 = '应用预加载资源'
+        B05 = '当前用户临时工作区'
+        B06 = 'Codex 运行时缓存'
+        C01 = 'NVIDIA GPU 着色器缓存'
+        C02 = '剪映预览与性能测试缓存'
+        C03 = 'Python pip 下载缓存'
+        C04 = 'Arduino 开发板安装包缓存'
+        C05 = 'Electron/Squirrel 更新临时文件'
+        C06 = '腾讯应用诊断日志'
+        C07 = '网易云音乐更新安装包'
+        C08 = 'D3D、错误报告、Windows 临时与更新下载缓存'
+    }
+    if ($labels.ContainsKey($Code)) { return $labels[$Code] }
+    return $Fallback
+}
+
+function Get-UiConsequence {
+    param([string]$Code, [string]$Fallback)
+    $labels = @{
+        B01 = '已缓存或离线下载的歌曲会被移除，之后需要重新下载。'
+        B02 = '待安装或未来的驱动更新可能需要重新下载安装包。'
+        B03 = '已下载的补丁进度会丢失，Ubisoft 启动器可能重新下载。'
+        B04 = '对应应用可能重新下载资源，极少数情况下需要修复应用。'
+        B05 = '正在运行的安装器或应用可能丢失临时工作文件；锁定文件会跳过。'
+        B06 = 'Codex 之后可能重新下载运行时；Codex 使用期间不应清理。'
+        C01 = '游戏可能短暂卡顿，直到着色器缓存重新生成。'
+        C02 = '预览缓存会重新生成；不会删除草稿和资源目录。'
+        C03 = '以后安装 Python 包时需要重新下载文件。'
+        C04 = '已安装工具链保留；以后安装开发板包时需要重新下载。'
+        C05 = '通常没有可见影响。'
+        C06 = '旧的故障诊断记录会丢失。'
+        C07 = '以后更新网易云音乐时可能需要重新下载。'
+        C08 = '锁定文件会保留；Windows 可能重新生成或下载这些缓存。'
+    }
+    if ($labels.ContainsKey($Code)) { return $labels[$Code] }
+    return $Fallback
+}
+
 function Quote-Argument {
     param([string]$Value)
     if ($Value -notmatch '[\s"]') { return $Value }
@@ -159,7 +203,10 @@ $bottomPanel.Controls.Add($cleanButton)
 
 $split = New-Object System.Windows.Forms.SplitContainer
 $split.Dock = 'Fill'
-$split.SplitterDistance = 445
+$split.FixedPanel = [System.Windows.Forms.FixedPanel]::Panel1
+$split.Panel1MinSize = 520
+$split.Panel2MinSize = 460
+$split.SplitterDistance = 620
 $split.Panel1.Padding = New-Object System.Windows.Forms.Padding(12)
 $split.Panel2.Padding = New-Object System.Windows.Forms.Padding(16)
 $form.Controls.Add($split)
@@ -272,8 +319,10 @@ function Build-Tree {
         foreach ($item in @($Audit.ReviewCandidates)) {
             if ([int64]$item.SizeBytes -le 0) { continue }
             $paths = @($item.Paths | Where-Object { $_.Exists } | ForEach-Object { $_.Path })
-            $tag = New-ItemTag -Class 'B' -Code $item.Code -Kind 'ReviewCache' -Function $item.Function -Consequence $item.Consequence -SizeBytes ([int64]$item.SizeBytes) -Paths $paths -CanDelete $true -Source $item
-            $node = New-Object System.Windows.Forms.TreeNode("$($item.Code)  $($item.Function)  [$(Format-Size $tag.SizeBytes)]")
+            $functionText = Get-UiFunction -Code $item.Code -Fallback $item.Function
+            $consequenceText = Get-UiConsequence -Code $item.Code -Fallback $item.Consequence
+            $tag = New-ItemTag -Class 'B' -Code $item.Code -Kind 'ReviewCache' -Function $functionText -Consequence $consequenceText -SizeBytes ([int64]$item.SizeBytes) -Paths $paths -CanDelete $true -Source $item
+            $node = New-Object System.Windows.Forms.TreeNode("$($item.Code)  $functionText  [$(Format-Size $tag.SizeBytes)]")
             $node.Tag = $tag
             $node.ForeColor = $bRoot.ForeColor
             [void]$bRoot.Nodes.Add($node)
@@ -302,8 +351,10 @@ function Build-Tree {
         foreach ($item in @($Audit.KnownCleanupCandidates)) {
             if ([int64]$item.SizeBytes -le 0) { continue }
             $paths = @($item.Paths | Where-Object { $_.Exists } | ForEach-Object { $_.Path })
-            $tag = New-ItemTag -Class 'C' -Code $item.Code -Kind 'LowRiskCache' -Function $item.Function -Consequence $item.Consequence -SizeBytes ([int64]$item.SizeBytes) -Paths $paths -CanDelete $true -Source $item
-            $node = New-Object System.Windows.Forms.TreeNode("$($item.Code)  $($item.Function)  [$(Format-Size $tag.SizeBytes)]")
+            $functionText = Get-UiFunction -Code $item.Code -Fallback $item.Function
+            $consequenceText = Get-UiConsequence -Code $item.Code -Fallback $item.Consequence
+            $tag = New-ItemTag -Class 'C' -Code $item.Code -Kind 'LowRiskCache' -Function $functionText -Consequence $consequenceText -SizeBytes ([int64]$item.SizeBytes) -Paths $paths -CanDelete $true -Source $item
+            $node = New-Object System.Windows.Forms.TreeNode("$($item.Code)  $functionText  [$(Format-Size $tag.SizeBytes)]")
             $node.Tag = $tag
             $node.ForeColor = $cRoot.ForeColor
             [void]$cRoot.Nodes.Add($node)
